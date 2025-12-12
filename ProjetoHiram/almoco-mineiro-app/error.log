@@ -1,0 +1,39 @@
+Traceback (most recent call last):
+  File "C:\Users\Henrique Freitas\OneDrive\햞ea de Trabalho\Projetos\Python\ProjetoHiram\almoco-mineiro-app\main.py", line 58, in checkin_page
+    return templates.TemplateResponse("checkin.html", context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Henrique Freitas\OneDrive\햞ea de Trabalho\Projetos\Python\ProjetoHiram\almoco-mineiro-app\.venv\Lib\site-packages\starlette\templating.py", line 210, in TemplateResponse
+    return _TemplateResponse(
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Henrique Freitas\OneDrive\햞ea de Trabalho\Projetos\Python\ProjetoHiram\almoco-mineiro-app\.venv\Lib\site-packages\starlette\templating.py", line 41, in __init__
+    content = template.render(context)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Henrique Freitas\OneDrive\햞ea de Trabalho\Projetos\Python\ProjetoHiram\almoco-mineiro-app\.venv\Lib\site-packages\jinja2\environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "C:\Users\Henrique Freitas\OneDrive\햞ea de Trabalho\Projetos\Python\ProjetoHiram\almoco-mineiro-app\.venv\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "app\templates\checkin.html", line 1, in top-level template code
+    {% extends "base.html" %}
+  File "app\templates\base.html", line 200, in top-level template code
+    {% block content %}{% endblock %}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "app\templates\checkin.html", line 69, in block 'content'
+    <button onclick='openEditModal({{ convidado|tojson }})'
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Henrique Freitas\OneDrive\햞ea de Trabalho\Projetos\Python\ProjetoHiram\almoco-mineiro-app\.venv\Lib\site-packages\jinja2\filters.py", line 1721, in do_tojson
+    return htmlsafe_json_dumps(value, dumps=dumps, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Henrique Freitas\OneDrive\햞ea de Trabalho\Projetos\Python\ProjetoHiram\almoco-mineiro-app\.venv\Lib\site-packages\jinja2\utils.py", line 669, in htmlsafe_json_dumps
+    dumps(obj, **kwargs)
+  File "C:\Python311\Lib\json\__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "C:\Python311\Lib\json\encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python311\Lib\json\encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Python311\Lib\json\encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type DBConvidado is not JSON serializable

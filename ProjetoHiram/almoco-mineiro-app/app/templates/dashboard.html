@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="text-3xl font-bold text-mineiro-900">Bem-vindo ao Sistema</h2>
+    <p class="text-gray-600 mt-2">Visão geral do evento {{ nome_evento }}</p>
+</div>
+
+<!-- SEÇÃO EVENTO -->
+<div class="mb-10">
+    <h3 class="text-xl font-semibold text-mineiro-700 mb-4 uppercase tracking-wide border-b border-mineiro-200 pb-2">
+        <i class="fas fa-calendar-day mr-2"></i> Evento
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card Check-in -->
+        <a href="/checkin/"
+            class="block bg-white rounded-xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1 p-6 border-l-4 border-blue-500 group">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Entrada</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1 group-hover:text-blue-600 transition-colors">
+                        Check-in</p>
+                </div>
+                <div
+                    class="bg-blue-100 p-3 rounded-full text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <i class="fas fa-user-check text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-blue-600 font-medium flex items-center">
+                Acessar Lista <i
+                    class="fas fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+            </div>
+        </a>
+
+        <!-- Card Comandas -->
+        <a href="/comandas/"
+            class="block bg-white rounded-xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1 p-6 border-l-4 border-yellow-500 group">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Consumo</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1 group-hover:text-yellow-600 transition-colors">
+                        Comandas</p>
+                </div>
+                <div
+                    class="bg-yellow-100 p-3 rounded-full text-yellow-600 group-hover:bg-yellow-600 group-hover:text-white transition-colors">
+                    <i class="fas fa-clipboard-list text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-yellow-600 font-medium flex items-center">
+                Gerenciar Comandas <i
+                    class="fas fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+            </div>
+        </a>
+
+        <!-- Card CAIXA (PDV) -->
+        <a href="/pdv/"
+            class="block bg-white rounded-xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1 p-6 border-l-4 border-green-500 group">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Vendas</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1 group-hover:text-green-600 transition-colors">CAIXA
+                    </p>
+                </div>
+                <div
+                    class="bg-green-100 p-3 rounded-full text-green-600 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                    <i class="fas fa-cash-register text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-green-600 font-medium flex items-center">
+                Nova Venda <i class="fas fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- SEÇÃO PÓS EVENTO -->
+<div class="mb-8">
+    <h3 class="text-xl font-semibold text-mineiro-700 mb-4 uppercase tracking-wide border-b border-mineiro-200 pb-2">
+        <i class="fas fa-chart-bar mr-2"></i> Pós Evento
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card Estoque -->
+        <a href="/admin/produtos/"
+            class="block bg-white rounded-xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1 p-6 border-l-4 border-orange-500 group">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Produtos</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1 group-hover:text-orange-600 transition-colors">
+                        Estoque</p>
+                </div>
+                <div
+                    class="bg-orange-100 p-3 rounded-full text-orange-600 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                    <i class="fas fa-boxes text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-orange-600 font-medium flex items-center">
+                Gerenciar Estoque <i
+                    class="fas fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+            </div>
+        </a>
+
+        <!-- Card Cálculos -->
+        <a href="/calculos/"
+            class="block bg-white rounded-xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1 p-6 border-l-4 border-red-500 group">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Despesas</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1 group-hover:text-red-600 transition-colors">Cálculos
+                    </p>
+                </div>
+                <div
+                    class="bg-red-100 p-3 rounded-full text-red-600 group-hover:bg-red-600 group-hover:text-white transition-colors">
+                    <i class="fas fa-calculator text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-red-600 font-medium flex items-center">
+                Ver Despesas <i
+                    class="fas fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+            </div>
+        </a>
+
+        <!-- Card Relatórios -->
+        <a href="/relatorios/"
+            class="block bg-white rounded-xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1 p-6 border-l-4 border-purple-500 group">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Financeiro</p>
+                    <p class="text-2xl font-bold text-gray-800 mt-1 group-hover:text-purple-600 transition-colors">
+                        Relatórios</p>
+                </div>
+                <div
+                    class="bg-purple-100 p-3 rounded-full text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                    <i class="fas fa-chart-pie text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-purple-600 font-medium flex items-center">
+                Visualizar Relatórios <i
+                    class="fas fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm p-6 text-center border border-gray-100 mt-8">
+    <p class="text-gray-500">
+        O sistema está configurado para o evento <strong class="text-mineiro-700">{{ nome_evento }}</strong>.
+    </p>
+</div>
+{% endblock %}

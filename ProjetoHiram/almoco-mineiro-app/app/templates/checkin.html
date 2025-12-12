@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+    <div>
+        <h2 class="text-2xl font-bold text-mineiro-900">Check-in de Convidados</h2>
+        <p class="text-gray-600">Gerencie a entrada e o status dos convidados.</p>
+    </div>
+    <div class="flex gap-3 w-full md:w-auto">
+        <button onclick="openModal('importModal')"
+            class="flex-1 md:flex-none bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors flex items-center justify-center">
+            <i class="fas fa-file-import mr-2"></i>Importar
+        </button>
+        <button onclick="openModal('createGuestModal')"
+            class="flex-1 md:flex-none bg-mineiro-600 text-white hover:bg-mineiro-700 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors flex items-center justify-center">
+            <i class="fas fa-user-plus mr-2"></i>Novo Convidado
+        </button>
+    </div>
+</div>
+
+<!-- Search & Stats -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- Search Bar -->
+    <div class="md:col-span-2 relative">
+        <input type="text" id="searchInput" placeholder="Buscar por nome ou número do convite..."
+            class="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:border-mineiro-500 focus:ring-2 focus:ring-mineiro-200 outline-none transition-all shadow-sm">
+        <i class="fas fa-search absolute left-4 top-3.5 text-gray-400 text-lg"></i>
+    </div>
+
+    <!-- Stats Card -->
+    <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
+        <div>
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Check-in</p>
+            <p class="text-2xl font-bold text-mineiro-900" id="checkinCount">0 / {{ convidados|length }}</p>
+        </div>
+        <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+            <i class="fas fa-check"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Guest List -->
+<div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold">
+                <tr>
+                    <th class="p-4 border-b border-gray-100">Convite</th>
+                    <th class="p-4 border-b border-gray-100">Nome</th>
+                    <th class="p-4 border-b border-gray-100 text-center">Status Pagamento</th>
+                    <th class="p-4 border-b border-gray-100 text-center">Valor (R$)</th>
+                    <th class="p-4 border-b border-gray-100 text-center">Ação</th>
+                </tr>
+            </thead>
+            <tbody id="guestList" class="divide-y divide-gray-100 text-sm">
+                {% for convidado in convidados %}
+                <tr class="hover:bg-gray-50 transition-colors group"
+                    data-search="{{ convidado.nome }} {{ convidado.num_convite }}">
+                    <td class="p-4 font-mono text-gray-600 font-medium">{{ convidado.num_convite }}</td>
+                    <td class="p-4 font-medium text-gray-900">{{ convidado.nome }}</td>
+                    <td class="p-4 text-center">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold 
+                                {% if convidado.status_pagamento == 'Pago' %} bg-green-100 text-green-700
+                                {% elif convidado.status_pagamento == 'Pendente' %} bg-yellow-100 text-yellow-700
+                                {% else %} bg-gray-100 text-gray-600 {% endif %}">
+                            {{ convidado.status_pagamento }}
+                        </span>
+                        <button onclick='openEditModal({{ convidado|tojson }})'
+                            class="ml-2 text-gray-400 hover:text-blue-600 transition-colors" title="Editar">
+                            <i class="fas fa-pencil-alt"></i>
+                        </button>
+                    </td>
+                    <td class="p-4 text-center font-mono text-gray-600">
+                        R$ {{ "%.2f"|format(convidado.valor_pago|float) }}
+                    </td>
+                    <td class="p-4 text-center">
+                        {% if convidado.checked_in %}
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
+                            <i class="fas fa-check mr-1.5"></i> Presente
+                        </span>
+                        {% else %}
+                        <button onclick="doCheckIn('{{ convidado.num_convite }}', this)"
+                            class="bg-mineiro-600 hover:bg-mineiro-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold shadow-sm transition-all transform hover:scale-105 active:scale-95">
+                            Check-in
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden p-8 text-center text-gray-500">
+        <i class="fas fa-search text-4xl mb-3 text-gray-300"></i>
+        <p>Nenhum convidado encontrado.</p>
+    </div>
+</div>
+
+<!-- Modals -->
+<!-- Import Modal -->
+<div id="importModal"
+    class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all scale-100">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-gray-800">Importar Lista</h3>
+            <button onclick="closeModal('importModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form onsubmit="handleImport(event)" class="space-y-4">
+            <div
+                class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-mineiro-400 transition-colors cursor-pointer relative">
+                <input type="file" name="file" accept=".csv" required
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                <p class="text-sm text-gray-600 font-medium">Clique para selecionar o CSV</p>
+                <p class="text-xs text-gray-400 mt-1">Formato: Nome, Convite, Status, FormaPagamento</p>
+            </div>
+            <button type="submit"
+                class="w-full bg-mineiro-600 hover:bg-mineiro-700 text-white px-4 py-2 rounded-lg font-bold shadow-md transition-transform active:scale-95">
+                Enviar Arquivo
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Create Guest Modal -->
+<div id="createGuestModal"
+    class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all scale-100">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-gray-800">Novo Convidado</h3>
+            <button onclick="closeModal('createGuestModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form onsubmit="handleCreateGuest(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                <input type="text" name="nome" required
+                    class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Número do Convite</label>
+                <input type="text" name="num_convite" required
+                    class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select name="status_pagamento"
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+                        <option value="Pago">Pago</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Isento">Isento</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pagamento</label>
+                    <select name="forma_pagamento"
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+                        <option value="Digital">Digital</option>
+                        <option value="Cédula">Cédula</option>
+                        <option value="Isento">Isento</option>
+                    </select>
+                </div>
+            </div>
+            <!-- NOVO CAMPO VALOR PAGO -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Valor Pago (R$)</label>
+                <input type="number" step="0.01" name="valor_pago" value="0.00"
+                    class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+            </div>
+            <button type="submit"
+                class="w-full bg-mineiro-600 hover:bg-mineiro-700 text-white px-4 py-2 rounded-lg font-bold shadow-md transition-transform active:scale-95">
+                Salvar Convidado
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Guest Modal -->
+<div id="editGuestModal"
+    class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all scale-100">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-gray-800">Editar Convidado</h3>
+            <button onclick="closeModal('editGuestModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form onsubmit="handleEditGuest(event)" class="space-y-4">
+            <input type="hidden" name="guest_id" id="editGuestId">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                <input type="text" name="nome" id="editGuestName" required
+                    class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Número do Convite</label>
+                <input type="text" name="num_convite" id="editGuestInvite" required
+                    class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select name="status_pagamento" id="editGuestStatus"
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+                        <option value="Pago">Pago</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Isento">Isento</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pagamento</label>
+                    <select name="forma_pagamento" id="editGuestPayment"
+                        class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+                        <option value="Digital">Digital</option>
+                        <option value="Cédula">Cédula</option>
+                        <option value="Isento">Isento</option>
+                    </select>
+                </div>
+            </div>
+            <!-- NOVO CAMPO VALOR PAGO -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Valor Pago (R$)</label>
+                <input type="number" step="0.01" name="valor_pago" id="editGuestValue"
+                    class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-mineiro-200 focus:border-mineiro-500 outline-none transition-all">
+            </div>
+            <button type="submit"
+                class="w-full bg-mineiro-600 hover:bg-mineiro-700 text-white px-4 py-2 rounded-lg font-bold shadow-md transition-transform active:scale-95">
+                Salvar Alterações
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // --- Modal Logic ---
+    function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    // Close on click outside
+    window.onclick = function (event) {
+        if (event.target.classList.contains('fixed')) {
+            event.target.classList.add('hidden');
+            event.target.classList.remove('flex');
+        }
+    }
+
+    // --- Import Logic ---
+    async function handleImport(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+
+        try {
+            const res = await fetch('/api/v1/convidados/importar/', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                alert(data.mensagem);
+                window.location.reload();
+            } else {
+                const err = await res.json();
+                alert('Erro: ' + err.detail);
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Erro ao enviar arquivo.');
+        }
+    }
+
+    // --- Create Guest Logic ---
+    async function handleCreateGuest(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const res = await fetch('/api/v1/convidados/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                alert('Convidado criado com sucesso!');
+                window.location.reload();
+            } else {
+                const err = await res.json();
+                alert('Erro: ' + err.detail);
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Erro ao conectar com o servidor.');
+        }
+    }
+
+    // --- Edit Guest Logic ---
+    function openEditModal(guest) {
+        document.getElementById('editGuestId').value = guest.id;
+        document.getElementById('editGuestName').value = guest.nome;
+        document.getElementById('editGuestInvite').value = guest.num_convite;
+        document.getElementById('editGuestStatus').value = guest.status_pagamento;
+        document.getElementById('editGuestPayment').value = guest.forma_pagamento;
+
+        // Populate Valor Pago (default to 0.00 if undefined)
+        document.getElementById('editGuestValue').value = (guest.valor_pago || 0).toFixed(2);
+
+        openModal('editGuestModal');
+    }
+
+    async function handleEditGuest(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const guestId = formData.get('guest_id');
+
+        // Remove guest_id from payload
+        formData.delete('guest_id');
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const res = await fetch(`/api/v1/convidados/${guestId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                alert('Convidado atualizado com sucesso!');
+                window.location.reload();
+            } else {
+                const err = await res.json();
+                alert('Erro: ' + err.detail);
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Erro ao conectar com o servidor.');
+        }
+    }
+
+    // --- Check-in Logic ---
+    async function doCheckIn(numConvite, btn) {
+        const originalText = btn.innerText;
+        btn.innerText = '...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/api/v1/checkin/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ num_convite: numConvite })
+            });
+
+            if (res.ok) {
+                // Success animation/update
+                const cell = btn.parentElement;
+                cell.innerHTML = `
+                    <span
+                        class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100 animate-pulse">
+                        <i class="fas fa-check mr-1.5"></i> Presente
+                    </span>
+                `;
+                updateStats();
+            } else {
+                const err = await res.json();
+                alert('Erro: ' + err.detail);
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Erro de conexão.');
+            btn.innerText = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    // --- Search Logic ---
+    const searchInput = document.getElementById('searchInput');
+    const guestList = document.getElementById('guestList');
+    const emptyState = document.getElementById('emptyState');
+    const rows = guestList.getElementsByTagName('tr');
+
+    searchInput.addEventListener('keyup', (e) => {
+        const term = e.target.value.toLowerCase();
+        let hasResults = false;
+
+        for (let row of rows) {
+            const searchData = row.getAttribute('data-search').toLowerCase();
+            if (searchData.includes(term)) {
+                row.style.display = '';
+                hasResults = true;
+            } else {
+                row.style.display = 'none';
+            }
+        }
+
+        if (hasResults) {
+            emptyState.classList.add('hidden');
+        } else {
+            emptyState.classList.remove('hidden');
+        }
+    });
+
+    // --- Stats Logic ---
+    function updateStats() {
+        // Simple counter update based on DOM
+        // Ideally this would come from backend, but for immediate feedback:
+        const total = {{ convidados| length
+    }};
+    // Count "Presente" badges
+    const checkedIn = document.querySelectorAll('.fa-check').length - 1; // -1 for the icon in the stats card itself
+    // This is a bit hacky for the counter, better to reload or fetch stats,
+    // but for now let's just increment the counter text if we can parse it.
+
+    const counterEl = document.getElementById('checkinCount');
+    const currentText = counterEl.innerText; // "X / Y"
+    const parts = currentText.split('/');
+    let currentCount = parseInt(parts[0].trim());
+
+    // If we just did a check-in, increment
+    // But since we replaced the button with a badge, we can't easily know if it was already counted without state.
+    // Let's just increment it blindly assuming the action was successful and it wasn't counted yet.
+    counterEl.innerText = `${currentCount + 1} / ${parts[1]}`;
+    }
+
+    // Initial Stats Calculation (Client-side for immediate display)
+    document.addEventListener('DOMContentLoaded', () => {
+        const total = {{ convidados| length
+    }};
+    // Count initial checked-in
+    let initialCheckedIn = 0;
+    {% for c in convidados %}
+    if ({{ 'true' if c.checked_in else 'false' }}) initialCheckedIn++;
+    {% endfor %}
+    document.getElementById('checkinCount').innerText = `${initialCheckedIn} / ${total}`;
+    });
+
+</script>
+
+{% endblock %}

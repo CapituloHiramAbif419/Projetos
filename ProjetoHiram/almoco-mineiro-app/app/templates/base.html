@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Almoço Mineiro</title>
+
+    <!-- Tailwind CSS -->
+    <script src="/static/js/tailwindcss.js"></script>
+
+    <!-- HTMX -->
+    <script src="/static/js/htmx.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        mineiro: {
+                            50: '#fcf9f0',
+                            100: '#f7f0d9',
+                            200: '#ede0b3',
+                            300: '#e0c985',
+                            400: '#d1ae54',
+                            500: '#b8923e',
+                            600: '#9c7430',
+                            700: '#7d5829',
+                            800: '#664728',
+                            900: '#543b24',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #fcf9f0;
+            /* mineiro-50 */
+        }
+    </style>
+</head>
+
+<body class="text-gray-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+        class="w-72 bg-mineiro-900 text-white flex-shrink-0 hidden md:flex flex-col shadow-xl transition-all duration-300 relative z-10">
+        <div class="p-6 flex items-center justify-between border-b border-mineiro-800 relative group min-h-[88px]">
+            <a href="/"
+                class="text-2xl font-bold tracking-wider text-mineiro-100 flex items-center gap-3 hover:text-white transition-colors overflow-hidden">
+                <i class="fas fa-utensils text-3xl flex-shrink-0"></i>
+                <span id="event-name-display" class="sidebar-text leading-tight">{{ nome_evento }}</span>
+            </a>
+            <!-- Edit Button (Only visible when expanded) -->
+            <button onclick="editEventName()"
+                class="text-mineiro-400 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity sidebar-text absolute top-2 right-2"
+                title="Editar Nome do Evento">
+                <i class="fas fa-pencil-alt"></i>
+            </button>
+        </div>
+
+        <!-- Collapse Button (Desktop) -->
+        <button onclick="toggleSidebar()"
+            class="absolute -right-4 top-24 bg-mineiro-500 text-white rounded-full p-2 shadow-lg hover:bg-mineiro-400 focus:outline-none hidden md:flex z-50 w-8 h-8 items-center justify-center border-2 border-mineiro-50 transition-transform hover:scale-110">
+            <i id="collapse-icon" class="fas fa-chevron-left text-sm"></i>
+        </button>
+
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <!-- SEÇÃO EVENTO -->
+                <li
+                    class="px-6 py-2 text-xs font-semibold text-mineiro-400 uppercase tracking-wider sidebar-text whitespace-nowrap">
+                    Evento
+                </li>
+                <li>
+                    <a href="/checkin/"
+                        class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors {{ 'bg-mineiro-800 border-r-4 border-mineiro-400' if '/checkin/' in request.url.path else '' }}"
+                        title="Check-in">
+                        <i class="fas fa-user-check w-6 text-center"></i>
+                        <span class="ml-3 font-medium sidebar-text whitespace-nowrap">Check-in</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/comandas/"
+                        class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors {{ 'bg-mineiro-800 border-r-4 border-mineiro-400' if '/comandas/' in request.url.path else '' }}"
+                        title="Comandas">
+                        <i class="fas fa-clipboard-list w-6 text-center"></i>
+                        <span class="ml-3 font-medium sidebar-text whitespace-nowrap">Comandas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/pdv/"
+                        class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors {{ 'bg-mineiro-800 border-r-4 border-mineiro-400' if '/pdv/' in request.url.path else '' }}"
+                        title="CAIXA">
+                        <i class="fas fa-cash-register w-6 text-center"></i>
+                        <span class="ml-3 font-medium sidebar-text whitespace-nowrap">CAIXA</span>
+                    </a>
+                </li>
+
+                <!-- SEÇÃO PÓS EVENTO -->
+                <li
+                    class="px-6 py-2 mt-4 text-xs font-semibold text-mineiro-400 uppercase tracking-wider sidebar-text whitespace-nowrap">
+                    Pós Evento
+                </li>
+                <li>
+                    <a href="/admin/produtos/"
+                        class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors {{ 'bg-mineiro-800 border-r-4 border-mineiro-400' if '/admin/produtos/' in request.url.path else '' }}"
+                        title="Estoque">
+                        <i class="fas fa-boxes w-6 text-center"></i>
+                        <span class="ml-3 font-medium sidebar-text whitespace-nowrap">Estoque</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/calculos/"
+                        class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors {{ 'bg-mineiro-800 border-r-4 border-mineiro-400' if '/calculos/' in request.url.path else '' }}"
+                        title="Cálculos">
+                        <i class="fas fa-calculator w-6 text-center"></i>
+                        <span class="ml-3 font-medium sidebar-text whitespace-nowrap">Cálculos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/relatorios/"
+                        class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors {{ 'bg-mineiro-800 border-r-4 border-mineiro-400' if '/relatorios/' in request.url.path else '' }}"
+                        title="Relatórios">
+                        <i class="fas fa-chart-line w-6 text-center"></i>
+                        <span class="ml-3 font-medium sidebar-text whitespace-nowrap">Relatórios</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div
+            class="p-4 border-t border-mineiro-800 text-center text-xs text-mineiro-300 sidebar-text whitespace-nowrap">
+            &copy; 2025 Hiram Project
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden relative">
+        <!-- Mobile Header -->
+        <header
+            class="md:hidden bg-mineiro-900 text-white p-4 flex justify-between items-center shadow-md z-20 relative">
+            <a href="/" class="text-xl font-bold flex items-center gap-2">
+                <i class="fas fa-utensils"></i>
+                {{ nome_evento }}
+            </a>
+            <button onclick="toggleMobileMenu()" class="text-white focus:outline-none">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </header>
+
+        <!-- Mobile Sidebar Overlay -->
+        <div id="mobile-sidebar-overlay" onclick="toggleMobileMenu()"
+            class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden"></div>
+
+        <!-- Mobile Sidebar -->
+        <aside id="mobile-sidebar"
+            class="fixed inset-y-0 left-0 w-64 bg-mineiro-900 text-white transform -translate-x-full transition-transform duration-300 ease-in-out z-40 md:hidden flex flex-col shadow-2xl">
+            <div class="p-6 flex items-center justify-between border-b border-mineiro-800">
+                <span class="text-xl font-bold tracking-wider text-mineiro-100">Menu</span>
+                <button onclick="toggleMobileMenu()" class="text-white focus:outline-none">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <!-- Same menu items as desktop but for mobile -->
+                <ul class="space-y-1">
+                    <!-- SEÇÃO EVENTO -->
+                    <li class="px-6 py-2 text-xs font-semibold text-mineiro-400 uppercase tracking-wider">
+                        Evento
+                    </li>
+                    <li>
+                        <a href="/checkin/" class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors">
+                            <i class="fas fa-user-check w-6 text-center"></i>
+                            <span class="ml-3 font-medium">Check-in</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/comandas/" class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors">
+                            <i class="fas fa-clipboard-list w-6 text-center"></i>
+                            <span class="ml-3 font-medium">Comandas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/pdv/" class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors">
+                            <i class="fas fa-cash-register w-6 text-center"></i>
+                            <span class="ml-3 font-medium">CAIXA</span>
+                        </a>
+                    </li>
+                    <!-- SEÇÃO PÓS EVENTO -->
+                    <li class="px-6 py-2 mt-4 text-xs font-semibold text-mineiro-400 uppercase tracking-wider">
+                        Pós Evento
+                    </li>
+                    <li>
+                        <a href="/admin/produtos/"
+                            class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors">
+                            <i class="fas fa-boxes w-6 text-center"></i>
+                            <span class="ml-3 font-medium">Estoque</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/calculos/" class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors">
+                            <i class="fas fa-calculator w-6 text-center"></i>
+                            <span class="ml-3 font-medium">Cálculos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/relatorios/"
+                            class="flex items-center px-6 py-3 hover:bg-mineiro-800 transition-colors">
+                            <i class="fas fa-chart-line w-6 text-center"></i>
+                            <span class="ml-3 font-medium">Relatórios</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Page Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-mineiro-50 p-6">
+            <div class="container mx-auto">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Desktop Sidebar Collapse
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const collapseIcon = document.getElementById('collapse-icon');
+            const sidebarTexts = document.querySelectorAll('.sidebar-text');
+
+            if (sidebar.classList.contains('w-72')) {
+                // Collapse
+                sidebar.classList.remove('w-72');
+                sidebar.classList.add('w-20');
+                collapseIcon.classList.remove('fa-chevron-left');
+                collapseIcon.classList.add('fa-chevron-right');
+
+                sidebarTexts.forEach(el => el.classList.add('hidden'));
+            } else {
+                // Expand
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-72');
+                collapseIcon.classList.remove('fa-chevron-right');
+                collapseIcon.classList.add('fa-chevron-left');
+
+                sidebarTexts.forEach(el => el.classList.remove('hidden'));
+            }
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const mobileSidebar = document.getElementById('mobile-sidebar');
+            const overlay = document.getElementById('mobile-sidebar-overlay');
+
+            if (mobileSidebar.classList.contains('-translate-x-full')) {
+                // Open
+                mobileSidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                // Close
+                mobileSidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        async function editEventName() {
+            const currentName = document.getElementById('event-name-display').innerText;
+            const newName = prompt("Digite o novo nome do evento:", currentName);
+
+            if (newName && newName.trim() !== "" && newName !== currentName) {
+                try {
+                    const response = await fetch('/api/v1/config/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            key: 'nome_evento',
+                            value: newName
+                        })
+                    });
+
+                    if (response.ok) {
+                        document.getElementById('event-name-display').innerText = newName;
+                        // Opcional: Recarregar a página para atualizar em outros lugares se necessário
+                        // window.location.reload();
+                    } else {
+                        alert("Erro ao salvar o nome do evento.");
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert("Erro de conexão.");
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

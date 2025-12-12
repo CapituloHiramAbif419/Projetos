@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-end">
+    <div>
+        <h2 class="text-2xl font-bold text-mineiro-900">Relatórios Financeiros</h2>
+        <p class="text-gray-600">Balanço geral de vendas e estoque.</p>
+    </div>
+    <button onclick="loadRelatorio()"
+        class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors">
+        <i class="fas fa-sync-alt mr-2"></i>Atualizar Dados
+    </button>
+</div>
+
+<!-- Summary Cards: Produtos -->
+<h3 class="text-lg font-bold text-gray-800 mb-4">Balanço de Produtos (Bar/Cozinha)</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+        <p class="text-sm font-medium text-gray-500">Receita Vendas</p>
+        <p class="text-3xl font-bold text-gray-800 mt-2" id="receitaTotal">R$ 0.00</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-400">
+        <p class="text-sm font-medium text-gray-500">Custo Mercadoria</p>
+        <p class="text-3xl font-bold text-gray-800 mt-2" id="custoTotal">R$ 0.00</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+        <p class="text-sm font-medium text-gray-500">Lucro Produtos</p>
+        <p class="text-3xl font-bold text-green-600 mt-2" id="lucroTotal">R$ 0.00</p>
+    </div>
+</div>
+
+<!-- Summary Cards: Geral -->
+<h3 class="text-lg font-bold text-gray-800 mb-4">Resultado Financeiro Geral</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-indigo-500">
+        <p class="text-sm font-medium text-gray-500">Receita Ingressos</p>
+        <p class="text-3xl font-bold text-gray-800 mt-2" id="receitaIngressos">R$ 0.00</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-orange-500">
+        <p class="text-sm font-medium text-gray-500">Despesas Operacionais</p>
+        <p class="text-3xl font-bold text-red-600 mt-2" id="totalDespesas">R$ 0.00</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-emerald-600">
+        <p class="text-sm font-medium text-gray-500">Lucro Líquido Final</p>
+        <p class="text-3xl font-bold text-emerald-600 mt-2" id="lucroLiquido">R$ 0.00</p>
+        <p class="text-xs text-gray-400 mt-1">(Lucro Prod. + Ingressos - Despesas)</p>
+    </div>
+</div>
+
+<!-- Detailed Table -->
+<div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 mb-8">
+    <div class="p-4 border-b border-gray-100 bg-gray-50">
+        <h3 class="font-bold text-gray-800">Detalhamento de Estoque</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold">
+                <tr>
+                    <th class="p-4">Produto</th>
+                    <th class="p-4 text-center">Qtd. Vendida</th>
+                    <th class="p-4 text-center">Estoque Restante</th>
+                    <th class="p-4 text-right">Receita Gerada</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaDetalhes" class="divide-y divide-gray-100 text-sm">
+                <!-- JS fills this -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 class="font-bold text-gray-800 mb-4">Vendas por Produto (Qtd)</h3>
+        <div class="relative h-80">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 class="font-bold text-gray-800 mb-4">Receita Estimada (Top 5)</h3>
+        <div class="relative h-80">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    let salesChartInstance = null;
+    let revenueChartInstance = null;
+
+    async function loadRelatorio() {
+        const tbody = document.getElementById('tabelaDetalhes');
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-400">Calculando...</td></tr>';
+
+        try {
+            const res = await fetch('/api/v1/relatorios/produtos');
+            const data = await res.json();
+
+            // Update Cards: Produtos
+            document.getElementById('receitaTotal').innerText = `R$ ${data.receita_vendas_estimada.toFixed(2)}`;
+            document.getElementById('custoTotal').innerText = `R$ ${data.custo_mercadoria_vendida.toFixed(2)}`;
+            document.getElementById('lucroTotal').innerText = `R$ ${data.lucro_bruto_produtos.toFixed(2)}`;
+
+            // Update Cards: Geral
+            document.getElementById('receitaIngressos').innerText = `R$ ${data.receita_ingressos.toFixed(2)}`;
+            document.getElementById('totalDespesas').innerText = `R$ ${data.total_despesas.toFixed(2)}`;
+            document.getElementById('lucroLiquido').innerText = `R$ ${data.lucro_liquido.toFixed(2)}`;
+
+            // Update Table
+            tbody.innerHTML = '';
+            if (data.detalhe_estoque.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-400">Sem dados.</td></tr>';
+            } else {
+                data.detalhe_estoque.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-50 transition-colors';
+                    tr.innerHTML = `
+                    <td class="p-4 font-medium text-gray-800">${item.nome}</td>
+                    <td class="p-4 text-center font-bold text-blue-600">${item.vendido}</td>
+                    <td class="p-4 text-center text-gray-500">${item.restante}</td>
+                    <td class="p-4 text-right font-mono text-green-600 font-medium">R$ ${item.receita_item.toFixed(2)}</td>
+                `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Update Charts
+            updateCharts(data.detalhe_estoque);
+
+        } catch (e) {
+            console.error(e);
+            tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-red-500">Erro ao carregar relatório.</td></tr>';
+        }
+    }
+
+    function updateCharts(items) {
+        // Prepare Data
+        // Sort by Quantity for Sales Chart
+        const sortedByQty = [...items].sort((a, b) => b.vendido - a.vendido).slice(0, 10);
+
+        // Sort by Revenue for Revenue Chart
+        const sortedByRev = [...items].sort((a, b) => b.receita_item - a.receita_item).slice(0, 5);
+
+        const ctxSales = document.getElementById('salesChart').getContext('2d');
+        const ctxRev = document.getElementById('revenueChart').getContext('2d');
+
+        // Destroy old charts if exist
+        if (salesChartInstance) salesChartInstance.destroy();
+        if (revenueChartInstance) revenueChartInstance.destroy();
+
+        // 1. Sales Chart (Bar)
+        salesChartInstance = new Chart(ctxSales, {
+            type: 'bar',
+            data: {
+                labels: sortedByQty.map(i => i.nome),
+                datasets: [{
+                    label: 'Qtd Vendida',
+                    data: sortedByQty.map(i => i.vendido),
+                    backgroundColor: '#d97706', // Amber 600
+                    hoverBackgroundColor: '#b45309', // Amber 700
+                    borderRadius: 6,
+                    barPercentage: 0.6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1f2937',
+                        padding: 12,
+                        cornerRadius: 8,
+                        titleFont: { size: 14, family: "'Outfit', sans-serif" },
+                        bodyFont: { size: 13, family: "'Outfit', sans-serif" }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { borderDash: [2, 4], color: '#f3f4f6' },
+                        ticks: { font: { family: "'Outfit', sans-serif" } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: "'Outfit', sans-serif" } }
+                    }
+                }
+            }
+        });
+
+        // 2. Revenue Chart (Doughnut)
+        revenueChartInstance = new Chart(ctxRev, {
+            type: 'doughnut',
+            data: {
+                labels: sortedByRev.map(i => i.nome),
+                datasets: [{
+                    data: sortedByRev.map(i => i.receita_item),
+                    backgroundColor: [
+                        '#78350f', // Amber 900
+                        '#92400e', // Amber 800
+                        '#b45309', // Amber 700
+                        '#d97706', // Amber 600
+                        '#f59e0b'  // Amber 500
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            font: { family: "'Outfit', sans-serif", size: 12 },
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1f2937',
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function (context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(context.parsed);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    loadRelatorio();
+</script>
+
+{% endblock %}
